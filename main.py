@@ -6,7 +6,6 @@ from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 import os
 import resend
-import base64
 from langchain_groq import ChatGroq
 
 load_dotenv()
@@ -46,7 +45,6 @@ class EmailRequest(BaseModel):
     receiver: str 
     subject: str
     description: str
-    attach_resume: bool = False
 
     @field_validator("receiver")
     def check_email(value):
@@ -86,30 +84,15 @@ def parse_email(text):
         return "Generated Email", text
 
 # ---- Resend Email Sender ----
-def send_email_resend(receiver, subject, body, attach_resume_flag):
+def send_email_resend(receiver, subject, body):
     resend.api_key = RESEND_KEY
-
-    attachments = []
-
-    if attach_resume_flag:
-        path = "resume.pdf"
-        if not os.path.exists(path):
-            raise HTTPException(status_code=500, detail="Resume missing")
-        with open(path, "rb") as f:
-            file_data = f.read()
-
-        attachments.append({
-            "filename": "Sujal_Resume.pdf",
-            "content": base64.b64encode(file_data).decode("utf-8"),
-        })
 
     try:
         resend.Emails.send({
             "from": "Sujal <onboarding@resend.dev>",
             "to": [receiver],
             "subject": subject,
-            "html": body.replace("\n", "<br>"),
-            "attachments": attachments
+            "html": body.replace("\n", "<br>")
         })
 
     except Exception as e:
@@ -123,13 +106,11 @@ def send_ai_email(data: EmailRequest):
     send_email_resend(
         data.receiver,
         subject,
-        body,
-        data.attach_resume
+        body
     )
 
     return {
         "status": "sent",
         "final_subject": subject,
-        "final_body": body,
-        "resume_attached": data.attach_resume
+        "final_body": body
     }
