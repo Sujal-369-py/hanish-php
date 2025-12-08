@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Email Assistant</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="wrapper fade-in">
+
+    <header class="header">
+      <h1>AI Email Assistant</h1>
+      <p>Generate and Send Professional Emails Instantly</p>
+    </header>
+
+    <div class="card">
+
+      <div class="input-group">
+        <label>Email To</label>
+        <input id="receiver" placeholder="example@gmail.com" autocomplete="off">
+      </div>
+
+      <div class="input-group">
+        <label>Email Subject</label>
+        <input id="subject" placeholder="Enter your subject" autocomplete="off">
+      </div>
+
+      <div class="input-group">
+        <label>Description</label>
+        <textarea id="description" placeholder="Describe the email purpose..."></textarea>
+      </div>
+
+      <div class="extra-options">
+        <label class="checkbox-row">
+          <input type="checkbox" id="attachResume">
+          <span>Attach my resume</span>
+        </label>
+      </div>
+
+      <button onclick="sendEmail()" class="btn pulse">Send Email</button>
+
+      <div id="loading" class="loader hide"></div>
+
+      <p id="status" class="status"></p>
+
+      <div id="preview" class="preview hide"></div>
+
+    </div>
+
+  </div>
+
+<script src="script.js"></script>
+</body>
+</html>
