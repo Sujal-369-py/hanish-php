@@ -1,53 +1,49 @@
-📧 AI Email Assistant
+# 📧 AI Email Assistant
 
-A simple personal tool that writes professional emails using AI
-and sends them through Resend.
+A simple personal tool that writes professional emails using AI  
+and sends them through **Resend**.
 
-Not made for scale.
-Perfect for personal use, portfolio, and learning FastAPI + LLMs.
+Not made for scale.  
+Perfect for **personal use**, **portfolio projects**, and **learning FastAPI + LLMs**.
 
-✨ Features
+---
 
-🤖 AI-generated professional emails (Llama-3)
+## ✨ Features
 
-⚡ FastAPI backend
+- 🤖 AI-generated professional emails (Llama-3)  
+- ⚡ FastAPI backend  
+- 🎨 Minimal, clean frontend  
+- 📬 Sends real emails using Resend  
+- 🚀 One-click deployment on Render  
+- 📁 Everything runs from a single folder  
 
-🎨 Minimal clean frontend
+---
 
-📬 Real email sending through Resend
+## ⚠️ Why It’s Not Scalable
 
-🚀 Easy deploy on Render
+This project is meant for **personal usage only**, because:
 
-📁 Everything in one folder
+- ❌ Email providers limit outgoing messages  
+- 🚫 Bulk sending gets flagged as spam  
+- 🆓 Free tiers (like Resend) allow only low-volume usage  
+- 📛 Not suitable for marketing or mass mailing  
 
-⚠️ Why It’s Not Scalable
-
-This project is meant for personal usage only.
-
-❌ Email providers limit too many outgoing mails
-
-🚫 Bulk sending triggers spam filters
-
-🆓 Free tiers (like Resend) allow limited safe usage
-
-📛 Not suitable for marketing or mass messaging
-
-But for your own emails,
+For **your own emails**,  
 small workloads, and learning — it works perfectly.
 
-🧠 Ideal For
+---
 
-Practicing FastAPI
+## 🧠 Ideal For
 
-Working with LLMs
+- Practicing FastAPI  
+- Working with LLMs  
+- Building a clean portfolio project  
+- Sending a few personal emails automatically  
+- Understanding AI + backend integration  
 
-Building a resume project
+---
 
-Sending a few legit emails automatically
+## ✅ Status
 
-Understanding AI + backend integration
-
-✅ Status
-
-Works great for what it’s made for:
-a clean personal email-assistant project.
+Works great for what it’s made for:  
+a clean, simple **AI-powered email assistant**.
