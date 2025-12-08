@@ -1,27 +1,22 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel,field_validator
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 import os
-import smtplib
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
-from email.mime.application import MIMEApplication
+import resend
+import base64
 from langchain_groq import ChatGroq
 
-# Load environment variables
 load_dotenv()
 
-EMAIL = os.getenv("EMAIL_ADDRESS")
-PASSWORD = os.getenv("EMAIL_PASSWORD")
+RESEND_KEY = os.getenv("RESEND_API_KEY")
 GROQ_KEY = os.getenv("GROQ_API_KEY")
 
-if not EMAIL or not PASSWORD or not GROQ_KEY:
-    print("❌ ERROR: Missing values in .env file")
+if not RESEND_KEY or not GROQ_KEY:
+    print("❌ ERROR: Missing values in .env")
 
 app = FastAPI()
 
-# Enable CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -30,21 +25,24 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# LLM Setup
+# LLM
 llm = ChatGroq(
     model="llama-3.1-8b-instant",
     temperature=0.2
 )
 
-# Request Model
 class EmailRequest(BaseModel):
-    receiver: str
+    receiver: str 
     subject: str
     description: str
-    attach_resume: bool = False   
+    attach_resume: bool = False
 
+    @field_validator("receiver") 
+    def check_email(value): 
+        if "@" not in value: 
+            raise ValueError("Email is invalid.") 
+        return value
 
-# ---- AI Email Generation ----
 def generate_email(subject, description):
     prompt = f"""
     Write a clear, professional email.
@@ -53,7 +51,6 @@ def generate_email(subject, description):
     Description: {description}
 
     The email MUST end EXACTLY like this:
-
     Regards,
     Sujal
 
@@ -65,12 +62,9 @@ def generate_email(subject, description):
     Regards,
     Sujal
     """
-
     response = llm.invoke(prompt)
     return response.content
 
-
-# ---- Parse AI Output ----
 def parse_email(text):
     try:
         subject_part, body_part = text.split("BODY:")
@@ -80,56 +74,42 @@ def parse_email(text):
     except:
         return "Generated Email", text
 
+# ---- Resend Email Sender ----
+def send_email_resend(receiver, subject, body, attach_resume_flag):
+    resend.api_key = RESEND_KEY
 
-# ---- Attach Resume ----
-def attach_resume(msg):
-    path = "resume.pdf"     # <--- your resume file path
-    if not os.path.exists(path):
-        raise HTTPException(status_code=500, detail="Resume file missing!")
+    attachments = []
 
-    with open(path, "rb") as f:
-        file_data = f.read()
+    if attach_resume_flag:
+        path = "resume.pdf"
+        if not os.path.exists(path):
+            raise HTTPException(status_code=500, detail="Resume missing")
+        with open(path, "rb") as f:
+            file_data = f.read()
 
-    resume_attachment = MIMEApplication(file_data, _subtype="pdf")
-    resume_attachment.add_header("Content-Disposition", "attachment", filename="Sujal_Resume.pdf")
-    msg.attach(resume_attachment)
+        attachments.append({
+            "filename": "Sujal_Resume.pdf",
+            "content": base64.b64encode(file_data).decode("utf-8"),  # FIXED
+        })
 
-
-# ---- SMTP Sender ----
-def send_email(receiver, subject, body, attach_resume_flag):
     try:
-        msg = MIMEMultipart()
-        msg["From"] = EMAIL
-        msg["To"] = receiver
-        msg["Subject"] = subject
-
-        msg.attach(MIMEText(body, "plain"))
-
-        if attach_resume_flag:
-            attach_resume(msg)
-
-        server = smtplib.SMTP("smtp.gmail.com", 587)
-        server.starttls()
-        server.login(EMAIL, PASSWORD)
-        server.send_message(msg)
-        server.quit()
+        resend.Emails.send({
+            "from": "Sujal <onboarding@resend.dev>",
+            "to": [receiver],
+            "subject": subject,
+            "html": body.replace("\n", "<br>"),
+            "attachments": attachments
+        })
 
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
-
-# ---- API Endpoint ----
 @app.post("/send-email")
 def send_ai_email(data: EmailRequest):
-
-    # Step 1: AI Draft
     text = generate_email(data.subject, data.description)
-
-    # Step 2: Parse output
     subject, body = parse_email(text)
 
-    # Step 3: Send email
-    send_email(
+    send_email_resend(
         data.receiver,
         subject,
         body,
