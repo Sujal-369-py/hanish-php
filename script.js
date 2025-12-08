@@ -2,7 +2,6 @@ async function sendEmail() {
     const receiver = document.getElementById("receiver").value.trim();
     const subject = document.getElementById("subject").value.trim();
     const description = document.getElementById("description").value.trim();
-    const attachResume = document.getElementById("attachResume").checked;
 
     const loading = document.getElementById("loading");
     const status = document.getElementById("status");
@@ -29,8 +28,7 @@ async function sendEmail() {
             body: JSON.stringify({
                 receiver,
                 subject,
-                description,
-                attach_resume
+                description
             })
         });
 
@@ -46,7 +44,6 @@ async function sendEmail() {
         // SUCCESS
         status.innerHTML = `<span style="color:#4efc4e;">Email Sent Successfully! ✔</span>`;
 
-        // Add soft vibration for mobile UX
         if (navigator.vibrate) {
             navigator.vibrate(80);
         }
@@ -54,7 +51,6 @@ async function sendEmail() {
         preview.innerText = data.final_body;
         preview.classList.remove("hide");
 
-        // Animated green glow
         status.style.animation = "successGlow 1s ease";
 
     } catch (err) {
