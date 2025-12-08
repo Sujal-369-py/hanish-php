@@ -1,6 +1,8 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel,field_validator
+from pydantic import BaseModel, field_validator
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 import os
 import resend
@@ -17,6 +19,7 @@ if not RESEND_KEY or not GROQ_KEY:
 
 app = FastAPI()
 
+# CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -24,6 +27,14 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Mount current folder for css + js
+app.mount("/static", StaticFiles(directory=".", html=False), name="static")
+
+# Serve index.html on "/"
+@app.get("/", response_class=HTMLResponse)
+def serve_home():
+    return FileResponse("index.html")
 
 # LLM
 llm = ChatGroq(
@@ -37,9 +48,9 @@ class EmailRequest(BaseModel):
     description: str
     attach_resume: bool = False
 
-    @field_validator("receiver") 
-    def check_email(value): 
-        if "@" not in value: 
+    @field_validator("receiver")
+    def check_email(value):
+        if "@" not in value:
             raise ValueError("Email is invalid.") 
         return value
 
@@ -89,7 +100,7 @@ def send_email_resend(receiver, subject, body, attach_resume_flag):
 
         attachments.append({
             "filename": "Sujal_Resume.pdf",
-            "content": base64.b64encode(file_data).decode("utf-8"),  # FIXED
+            "content": base64.b64encode(file_data).decode("utf-8"),
         })
 
     try:
