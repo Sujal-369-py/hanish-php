@@ -21,14 +21,16 @@ async function sendEmail() {
     }
 
     try {
-        const res = await fetch("http://127.0.0.1:8000/send-email", {
+        const res = await fetch("/send-email", {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+                "Content-Type": "application/json"
+            },
             body: JSON.stringify({
                 receiver,
                 subject,
                 description,
-                attach_resume: attachResume
+                attach_resume
             })
         });
 
